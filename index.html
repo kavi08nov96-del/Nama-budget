@@ -1164,8 +1164,9 @@
 
     // FORMATTING, MONTH FILTERING & CALCULATION HELPERS
     function formatINR(paise) {
-      const sign = paise < 0 ? '-' : '';
-      return sign + '₹' + Math.abs(Math.round(paise / 100)).toLocaleString('en-IN');
+      const safe = Number(paise) || 0;
+      const sign = safe < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(Math.round(safe / 100)).toLocaleString('en-IN');
     }
 
     function amtClass() { return state.privacyMasked ? 'privacy-blur' : ''; }
@@ -1198,22 +1199,22 @@
       const me = state.activeDeviceUser;
       const monthLabel = formatMonthLabel(state.selectedMonth);
 
-      const liquidPotsPaise = state.pots.filter(p => p.tier === 'liquid').reduce((sum, p) => sum + p.balancePaise, 0);
-      const accessibleCashPaise = state.accounts.filter(a => (a.owner === me || a.owner === 'joint') && a.balancePaise > 0).reduce((sum, a) => sum + a.balancePaise, 0);
-      const semiLiquidPaise = state.pots.filter(p => p.tier === 'semi').reduce((sum, p) => sum + p.balancePaise, 0);
-      const lockedPaise = state.pots.filter(p => p.tier === 'locked').reduce((sum, p) => sum + p.balancePaise, 0);
+      const liquidPotsPaise = state.pots.filter(p => p.tier === 'liquid').reduce((sum, p) => sum + (Number(p.balancePaise) || 0), 0);
+      const accessibleCashPaise = state.accounts.filter(a => (a.owner === me || a.owner === 'joint') && (Number(a.balancePaise) || 0) > 0).reduce((sum, a) => sum + (Number(a.balancePaise) || 0), 0);
+      const semiLiquidPaise = state.pots.filter(p => p.tier === 'semi').reduce((sum, p) => sum + (Number(p.balancePaise) || 0), 0);
+      const lockedPaise = state.pots.filter(p => p.tier === 'locked').reduce((sum, p) => sum + (Number(p.balancePaise) || 0), 0);
 
       const monthTxs = state.transactions.filter(t => matchesSelectedMonth(t.date));
-      const periodIncomePaise = monthTxs.filter(t => t.type === 'income' && isTxVisibleToActiveUser(t)).reduce((sum, t) => sum + t.amountPaise, 0);
+      const periodIncomePaise = monthTxs.filter(t => t.type === 'income' && isTxVisibleToActiveUser(t)).reduce((sum, t) => sum + (Number(t.amountPaise) || 0), 0);
       const sharedExpenses = monthTxs.filter(t => t.type === 'expense' && t.scope === 'shared');
-      const sharedSpentPaise = sharedExpenses.reduce((sum, t) => sum + t.amountPaise, 0);
+      const sharedSpentPaise = sharedExpenses.filter(t => t.category !== 'Settlement').reduce((sum, t) => sum + (Number(t.amountPaise) || 0), 0);
 
       const monthCount = state.selectedMonth === 'all'
         ? Math.max(1, new Set(state.transactions.map(t => (t.date || '').slice(0, 7)).filter(Boolean)).size)
         : 1;
 
-      const totalBudgetCapPaise = state.categories.filter(c => !state.survivalMode || c.essential).reduce((sum, c) => sum + (c.limitPaise || 0), 0) * monthCount;
-      const effectiveBudgetCapPaise = totalBudgetCapPaise > 0 ? totalBudgetCapPaise : 6000000 * monthCount;
+      const totalBudgetCapPaise = state.categories.filter(c => !state.survivalMode || c.essential).reduce((sum, c) => sum + (Number(c.limitPaise) || 0), 0) * monthCount;
+      const effectiveBudgetCapPaise = totalBudgetCapPaise;
 
       const userIds = Object.keys(state.users);
       let settlementOwedPaise = 0;
@@ -1224,7 +1225,9 @@
 
       sharedExpenses.forEach(t => {
         const acc = getAccount(t.accountId);
-        if (acc.owner !== 'joint' && paidByMember[t.actor] !== undefined) paidByMember[t.actor] += t.amountPaise;
+        if ((acc.owner !== 'joint' || t.category === 'Settlement') && paidByMember[t.actor] !== undefined) {
+          paidByMember[t.actor] += (Number(t.amountPaise) || 0);
+        }
       });
 
       const memberContributions = userIds.map(uid => ({ uid, name: getUser(uid).name, color: getUser(uid).color, paidPaise: paidByMember[uid] || 0 }));
@@ -1375,7 +1378,7 @@
       const m = computeMetrics();
       const me = state.activeDeviceUser;
       const myName = getUser(me).name;
-      const budgetPct = Math.min(100, Math.round((m.sharedSpentPaise / m.effectiveBudgetCapPaise) * 100));
+      const budgetPct = m.effectiveBudgetCapPaise > 0 ? Math.min(100, Math.round((m.sharedSpentPaise / m.effectiveBudgetCapPaise) * 100)) : (m.sharedSpentPaise > 0 ? 100 : 0);
       const remainingBudgetPaise = m.effectiveBudgetCapPaise - m.sharedSpentPaise;
 
       const myAccounts = state.accounts.filter(a => a.owner === me || a.owner === 'joint');
@@ -2121,7 +2124,8 @@
 
       let amt = parseFloat(amountRupees);
       if ((!amt || isNaN(amt)) && rawSms) {
-        const amtMatch = rawSms.match(/(?:rs\.?|inr|₹)\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
+        const debitAmtMatch = rawSms.match(/(?:debited|spent|paid|for|amount)\s*(?:of|by)?\s*(?:rs\.?|inr|₹)\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
+        const amtMatch = debitAmtMatch || rawSms.match(/(?:rs\.?|inr|₹)\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
         if (amtMatch) amt = parseFloat(amtMatch[1].replace(/,/g, ''));
       }
       if (!amt || amt <= 0) {
@@ -2795,14 +2799,15 @@
     }
 
     function settleHouseholdBalance(amountPaise, debtorId, creditorId) {
-      const debtorAcc = state.accounts.find(a => a.owner === debtorId && a.type === 'bank');
-      const creditorAcc = state.accounts.find(a => a.owner === creditorId && a.type === 'bank');
+      const debtorAcc = state.accounts.find(a => a.owner === debtorId && a.type === 'bank') || state.accounts.find(a => a.owner === debtorId);
+      const creditorAcc = state.accounts.find(a => a.owner === creditorId && a.type === 'bank') || state.accounts.find(a => a.owner === creditorId);
       if (debtorAcc) { debtorAcc.balancePaise -= amountPaise; queueSyncMutation('Accounts', debtorAcc, false); }
       if (creditorAcc) { creditorAcc.balancePaise += amountPaise; queueSyncMutation('Accounts', creditorAcc, false); }
       const nMembers = Math.max(2, Object.keys(state.users).length);
       const settleTx = {
         id: 'tx_settle_' + Date.now(), type: 'expense', actor: debtorId, title: `Settled up with ${getUser(creditorId).name}`,
         category: 'Settlement', amountPaise: amountPaise * nMembers, scope: 'shared', accountId: debtorAcc ? debtorAcc.id : 'acc_joint',
+        settlementMeta: { amountPaise, debtorAccId: debtorAcc ? debtorAcc.id : null, creditorAccId: creditorAcc ? creditorAcc.id : null },
         date: getActiveEntryDate(), time: getCurrentTimeStr(), essential: true, audit: `Settled ${formatINR(amountPaise)} between members`
       };
       state.transactions.unshift(settleTx);
@@ -3324,10 +3329,37 @@
       toastTimer = setTimeout(() => { bar.classList.add('hidden'); activeToastAction = null; }, (withUndo || actionObj) ? 5000 : 2800);
     }
 
+    function applyTransactionBalanceDelta(tx, sign) {
+      if (!tx || !tx.amountPaise) return;
+      if (tx.category === 'Settlement' && tx.settlementMeta) {
+        const { amountPaise, debtorAccId, creditorAccId } = tx.settlementMeta;
+        const dAcc = debtorAccId ? state.accounts.find(a => a.id === debtorAccId) : null;
+        const cAcc = creditorAccId ? state.accounts.find(a => a.id === creditorAccId) : null;
+        if (dAcc) { dAcc.balancePaise -= sign * amountPaise; queueSyncMutation('Accounts', dAcc, false); }
+        if (cAcc) { cAcc.balancePaise += sign * amountPaise; queueSyncMutation('Accounts', cAcc, false); }
+        return;
+      }
+      const acc = state.accounts.find(a => a.id === tx.accountId);
+      if (tx.type === 'expense') {
+        if (acc) { acc.balancePaise -= sign * tx.amountPaise; queueSyncMutation('Accounts', acc, false); }
+      } else if (tx.type === 'income') {
+        if (acc) { acc.balancePaise += sign * tx.amountPaise; queueSyncMutation('Accounts', acc, false); }
+      } else if (tx.type === 'transfer') {
+        if (acc) { acc.balancePaise -= sign * tx.amountPaise; queueSyncMutation('Accounts', acc, false); }
+        if (tx.toPotId) {
+          const toPot = state.pots.find(p => p.id === tx.toPotId);
+          const toAcc = state.accounts.find(a => a.id === tx.toPotId);
+          if (toPot) { toPot.balancePaise += sign * tx.amountPaise; queueSyncMutation('Pots', toPot, false); }
+          else if (toAcc) { toAcc.balancePaise += sign * tx.amountPaise; queueSyncMutation('Accounts', toAcc, false); }
+        }
+      }
+    }
+
     function deleteTransaction(txId) {
       const idx = state.transactions.findIndex(t => t.id === txId);
       if (idx === -1) return;
       const [removed] = state.transactions.splice(idx, 1);
+      applyTransactionBalanceDelta(removed, -1);
       state.lastAutoLoggedTxId = null;
       state.lastDeletedTx = { tx: removed, index: idx };
       queueSyncMutation('Transactions', removed, true);
@@ -3342,8 +3374,7 @@
         state.lastAutoLoggedTxId = null;
         if (autoIdx !== -1) {
           const [autoTx] = state.transactions.splice(autoIdx, 1);
-          const acc = state.accounts.find(a => a.id === autoTx.accountId);
-          if (acc) { acc.balancePaise += autoTx.amountPaise; queueSyncMutation('Accounts', acc, false); }
+          applyTransactionBalanceDelta(autoTx, -1);
           queueSyncMutation('Transactions', autoTx, true);
           saveState(true);
           renderAll();
@@ -3353,6 +3384,7 @@
       }
       if (!state.lastDeletedTx) return;
       const { tx, index } = state.lastDeletedTx;
+      applyTransactionBalanceDelta(tx, +1);
       state.transactions.splice(index, 0, tx);
       state.transactions.sort(compareTxChronological);
       state.lastDeletedTx = null;
