@@ -69,6 +69,10 @@
     .sheet-backdrop {
       animation: fadeIn 0.18s ease-out;
     }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #4f46e5;
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body class="bg-slate-200 flex justify-center items-start sm:py-4">
@@ -173,7 +177,7 @@
     <!-- ========================================================= -->
     <!-- MODAL 1: UNDER-5-SECOND QUICK-ADD BOTTOM SHEET            -->
     <!-- ========================================================= -->
-    <div id="quick-add-modal" class="hidden fixed sm:absolute inset-0 z-50 flex flex-col justify-end">
+    <div id="quick-add-modal" role="dialog" aria-modal="true" aria-label="Quick Add Entry" class="hidden fixed sm:absolute inset-0 z-50 flex flex-col justify-end">
       <div onclick="closeQuickAdd()" class="sheet-backdrop fixed sm:absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"></div>
       <div class="sheet-panel relative bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 max-h-[92%] overflow-y-auto no-scrollbar p-4 pb-6 space-y-3.5">
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
@@ -257,6 +261,14 @@
           </div>
         </div>
 
+        <div id="qa-event-wrap" class="hidden">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-[11px] font-bold text-slate-500">Tag to Trip / Event (Optional)</label>
+            <button type="button" onclick="openEntityEditor('event', null)" class="text-[10px] font-bold text-indigo-600 hover:underline">+ New Event</button>
+          </div>
+          <select id="qa-event" onchange="qaState.eventId = this.value || null" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500"></select>
+        </div>
+
         <div id="qa-automation-preview" class="hidden p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 space-y-1"></div>
 
         <div id="qa-tight-nudge" class="hidden p-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center gap-2">
@@ -281,7 +293,7 @@
     <!-- ========================================================= -->
     <!-- MODAL 2: MATCH BANK / WALLET BALANCE QUICK-FIX            -->
     <!-- ========================================================= -->
-    <div id="reconcile-modal" class="hidden fixed sm:absolute inset-0 z-50 flex items-center justify-center p-4">
+    <div id="reconcile-modal" role="dialog" aria-modal="true" aria-label="Match Real Balance" class="hidden fixed sm:absolute inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeReconcileModal()" class="sheet-backdrop fixed sm:absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"></div>
       <div class="relative bg-white rounded-3xl p-5 w-full max-w-[360px] shadow-2xl space-y-3.5">
         <div class="flex items-center justify-between gap-2">
@@ -339,7 +351,7 @@
     <!-- ========================================================= -->
     <!-- MODAL 4: SHARED GROCERY / SHOPPING CHECKLIST              -->
     <!-- ========================================================= -->
-    <div id="shoplist-modal" class="hidden fixed sm:absolute inset-0 z-50 flex flex-col justify-end">
+    <div id="shoplist-modal" role="dialog" aria-modal="true" aria-label="Shared Shopping List" class="hidden fixed sm:absolute inset-0 z-50 flex flex-col justify-end">
       <div onclick="closeShopListModal()" class="sheet-backdrop fixed sm:absolute inset-0 bg-slate-900/55 backdrop-blur-[2px]"></div>
       <div class="sheet-panel relative bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 max-h-[88%] overflow-y-auto no-scrollbar p-4 pb-6 space-y-3.5">
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
@@ -373,7 +385,7 @@
     <!-- ========================================================= -->
     <!-- MODAL 5: GOOGLE SHEET AUTO-SYNC & CODE.GS GENERATOR       -->
     <!-- ========================================================= -->
-    <div id="gsheet-sync-modal" class="hidden fixed sm:absolute inset-0 z-50 flex flex-col justify-end">
+    <div id="gsheet-sync-modal" role="dialog" aria-modal="true" aria-label="Google Sheet Sync Setup" class="hidden fixed sm:absolute inset-0 z-50 flex flex-col justify-end">
       <div onclick="closeSyncSetupModal()" class="sheet-backdrop fixed sm:absolute inset-0 bg-slate-900/60 backdrop-blur-[2px]"></div>
       <div class="sheet-panel relative bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 max-h-[92%] overflow-y-auto no-scrollbar p-4 pb-6 space-y-3.5">
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
@@ -431,7 +443,7 @@
     <!-- ========================================================= -->
     <!-- MODAL 6: UNIVERSAL ENTITY ADD / EDIT BOTTOM SHEET         -->
     <!-- ========================================================= -->
-    <div id="entity-editor-modal" class="hidden fixed sm:absolute inset-0 z-50 flex flex-col justify-end">
+    <div id="entity-editor-modal" role="dialog" aria-modal="true" aria-label="Edit Item" class="hidden fixed sm:absolute inset-0 z-50 flex flex-col justify-end">
       <div onclick="closeEntityEditor()" class="sheet-backdrop fixed sm:absolute inset-0 bg-slate-900/55 backdrop-blur-[2px]"></div>
       <div class="sheet-panel relative bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 max-h-[88%] overflow-y-auto no-scrollbar p-4 pb-6 space-y-3.5">
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
@@ -452,7 +464,7 @@
     <!-- ========================================================= -->
     <!-- MODAL 7: PASSWORD-PROTECTED MASTER RESET                  -->
     <!-- ========================================================= -->
-    <div id="master-reset-modal" class="hidden fixed sm:absolute inset-0 z-50 flex items-center justify-center p-4">
+    <div id="master-reset-modal" role="dialog" aria-modal="true" aria-label="Clear and Reset App" class="hidden fixed sm:absolute inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeMasterResetModal()" class="sheet-backdrop fixed sm:absolute inset-0 bg-slate-900/60 backdrop-blur-[2px]"></div>
       <div class="relative bg-white rounded-3xl p-5 w-full max-w-[365px] shadow-2xl border border-rose-100 space-y-3.5">
         <div class="flex items-center gap-2.5">
@@ -677,6 +689,7 @@
           { id: 'acc_b_cash', name: 'Partner Cash Wallet', owner: 'B', type: 'cash', balancePaise: 180000, updated_at: bootTs },
           { id: 'acc_joint', name: 'SBI Joint Home A/C', owner: 'joint', type: 'bank', balancePaise: 9600000, updated_at: bootTs }
         ],
+        events: [],
         pots: [
           { id: 'pot_emerg', name: 'Emergency Backup Fund', institution: 'HDFC / Liquid MF', tier: 'liquid', owner: 'joint', balancePaise: 24000000, targetPaise: 30000000, bucketNote: '6-Month Backup', updated_at: bootTs },
           { id: 'pot_tax', name: 'Freelance Tax Cut', institution: 'SBI Separate Bucket', tier: 'liquid', owner: 'A', balancePaise: 4800000, targetPaise: 6000000, bucketNote: 'Saved for GST/Tax', updated_at: bootTs },
@@ -820,6 +833,7 @@
         incomeStreams: pickNonEmptyArray(rawParsed.incomeStreams || rawParsed.streams, def.incomeStreams),
         accounts: pickNonEmptyArray(rawParsed.accounts, def.accounts),
         pots: pickNonEmptyArray(rawParsed.pots, def.pots),
+        events: pickArray(rawParsed.events, def.events),
         pendingRecurring: pickArray(rawParsed.pendingRecurring || rawParsed.recurringBills, def.pendingRecurring),
         pendingSmsRequests: pickArray(rawParsed.pendingSmsRequests, []),
         smsDedupLog: pickArray(rawParsed.smsDedupLog, []),
@@ -1002,6 +1016,7 @@
       if (delta.Accounts) state.accounts = mergeArray('Accounts', state.accounts, delta.Accounts);
       if (delta.Pots) state.pots = mergeArray('Pots', state.pots, delta.Pots);
       if (delta.Streams) state.incomeStreams = mergeArray('Streams', state.incomeStreams, delta.Streams);
+      if (delta.Events) state.events = mergeArray('Events', state.events || [], delta.Events);
     }
 
     function updateSyncStatusBadge() {
@@ -1092,6 +1107,7 @@
         state.accounts.forEach(a => queueSyncMutation('Accounts', a, false));
         state.pots.forEach(p => queueSyncMutation('Pots', p, false));
         state.incomeStreams.forEach(s => queueSyncMutation('Streams', s, false));
+        (state.events || []).forEach(e => queueSyncMutation('Events', e, false));
         saveState(false);
         flushSyncQueueAndPull(true);
       } else {
@@ -1126,7 +1142,7 @@
       const lines = [
         '// KUDUMBA HOME BUDGET — GOOGLE SHEETS SYNC BACKEND (Code.gs)',
         'const MASTER_PIN = "' + (state.masterPin || '1234') + '";',
-        'const TABS = ["Transactions", "Persons", "Accounts", "Categories", "Pots", "Streams"];',
+        'const TABS = ["Transactions", "Persons", "Accounts", "Categories", "Pots", "Streams", "Events"];',
         'function doGet(e) { return handleRequest("GET", (e && e.parameter) || {}, null); }',
         'function doPost(e) { const b = e && e.postData ? JSON.parse(e.postData.contents || "{}") : {}; return handleRequest("POST", (e && e.parameter) || {}, b); }',
         'function handleRequest(method, params, body) {',
@@ -1374,6 +1390,66 @@
       }
     }
 
+    function getEventById(id) {
+      if (!id || !Array.isArray(state.events)) return null;
+      return state.events.find(e => e.id === id) || null;
+    }
+
+    function getEventSpentPaise(eventId) {
+      if (!eventId) return 0;
+      return state.transactions
+        .filter(t => t.type === 'expense' && t.eventId === eventId)
+        .reduce((s, t) => s + (Number(t.amountPaise) || 0), 0);
+    }
+
+    function formatEventDateRange(evt) {
+      if (!evt || !evt.startDate) return '';
+      const fmt = (d) => {
+        const parts = String(d).split('-');
+        if (parts.length !== 3) return d;
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      };
+      if (!evt.endDate || evt.endDate === evt.startDate) return fmt(evt.startDate);
+      return `${fmt(evt.startDate)} – ${fmt(evt.endDate)}`;
+    }
+
+    let _prevMonthBeforeFilter = null;
+
+    function openEventHistory(eventId) {
+      if (state.selectedMonth && state.selectedMonth !== 'all') _prevMonthBeforeFilter = state.selectedMonth;
+      state.activityFilter = 'event:' + eventId;
+      state.selectedMonth = 'all';
+      switchTab('activity');
+    }
+
+    function openPotHistory(potId) {
+      if (state.selectedMonth && state.selectedMonth !== 'all') _prevMonthBeforeFilter = state.selectedMonth;
+      state.activityFilter = 'pot:' + potId;
+      state.selectedMonth = 'all';
+      switchTab('activity');
+    }
+
+    function clearActivityFilter() {
+      state.activityFilter = 'all';
+      if (_prevMonthBeforeFilter) {
+        state.selectedMonth = _prevMonthBeforeFilter;
+        _prevMonthBeforeFilter = null;
+      }
+      renderAll();
+    }
+
+    function openQuickAddForEvent(eventId) {
+      openQuickAdd(eventId);
+    }
+
+    function openQuickAddForPot(potId) {
+      openQuickAdd();
+      setQuickAddMode('transfer');
+      const toSel = document.getElementById('qa-account-to');
+      if (toSel) toSel.value = potId;
+    }
+
     function renderPulseView() {
       const m = computeMetrics();
       const me = state.activeDeviceUser;
@@ -1550,6 +1626,70 @@
             </section>
           ` : ''}
 
+          <!-- TRIPS & EVENTS BUDGET TRACKER -->
+          ${(() => {
+            const allEvents = Array.isArray(state.events) ? state.events : [];
+            const activeEvents = allEvents.filter(e => e.status !== 'completed');
+            const completedCount = allEvents.length - activeEvents.length;
+            return `
+              <section class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-xs font-extrabold text-slate-900">✈️ Trips & Event Budgets</h2>
+                    <p class="text-[10px] text-slate-500">${activeEvents.length > 0 ? `${activeEvents.length} active plan${activeEvents.length > 1 ? 's' : ''}${completedCount > 0 ? ` • ${completedCount} done` : ''}` : 'Track a trip or event against a fixed budget'}</p>
+                  </div>
+                  <button type="button" onclick="openEntityEditor('event', null)" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold shrink-0 transition">+ New Event</button>
+                </div>
+
+                ${activeEvents.length === 0 ? `
+                  <p class="text-[11px] text-slate-400 bg-slate-50 rounded-2xl p-3 border border-slate-100">Example: Plan a <strong>Dec 16 Event</strong> with <strong>₹3,000</strong> budget and tag expenses to check if you stay within limit.</p>
+                ` : `
+                  <div class="space-y-2.5">
+                    ${activeEvents.map(evt => {
+                      const spent = getEventSpentPaise(evt.id);
+                      const budget = Number(evt.budgetPaise) || 0;
+                      const diff = budget - spent;
+                      const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : (spent > 0 ? 100 : 0);
+                      const isOver = budget > 0 && spent > budget;
+                      const isClose = !isOver && budget > 0 && (spent / budget) >= 0.8;
+                      const barColor = isOver ? 'bg-rose-500' : isClose ? 'bg-amber-500' : 'bg-emerald-500';
+                      const statusBadge = budget <= 0
+                        ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">No cap</span>`
+                        : isOver
+                          ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold ${amtClass()}">OVER by ${formatINR(Math.abs(diff))}!</span>`
+                          : `<span class="px-2 py-0.5 rounded-full ${isClose ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'} text-[10px] font-extrabold ${amtClass()}">${formatINR(diff)} left</span>`;
+                      return `
+                        <div class="p-3 rounded-2xl bg-slate-50 border ${isOver ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200/80'} space-y-2">
+                          <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                              <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(evt.name)}</p>
+                              <p class="text-[10px] text-slate-500">${escapeHtml(formatEventDateRange(evt))}</p>
+                            </div>
+                            ${statusBadge}
+                          </div>
+                          <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[11px]">
+                              <span class="font-bold text-slate-700 ${amtClass()}">Spent: <strong>${formatINR(spent)}</strong></span>
+                              <span class="text-slate-500 ${amtClass()}">Budget: ${formatINR(budget)}</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                              <div class="h-full ${barColor} rounded-full transition-all" style="width: ${pct}%"></div>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-1.5 pt-0.5">
+                            <button type="button" onclick="openQuickAddForEvent('${evt.id}')" class="flex-1 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-[10px] font-extrabold transition">+ Add Spend</button>
+                            <button type="button" onclick="openEventHistory('${evt.id}')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 text-[10px] font-bold transition">History</button>
+                            <button type="button" onclick="openEntityEditor('event', '${evt.id}')" class="px-2 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-500 text-[10px] font-bold transition" title="Edit Event" aria-label="Edit event budget">✏️</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </section>
+            `;
+          })()}
+
           <!-- BILLS DUE SOON -->
           ${state.pendingRecurring.length > 0 ? `
             <section class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
@@ -1614,7 +1754,7 @@
               </div>
             ` : `
               <div class="divide-y divide-slate-100">
-                ${recentTxs.map(tx => renderTxRow(tx, false)).join('')}
+                ${recentTxs.map(tx => renderTxRow(tx, true)).join('')}
               </div>
             `}
           </section>
@@ -1642,14 +1782,18 @@
               <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                 <span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold ${actorColor.badge}">${escapeHtml(actor.name)}</span>
                 <span class="text-[10px] text-slate-400">${tx.scope === 'shared' ? 'Home Shared' : 'Just Me'} • ${escapeHtml(formatDisplayDateTime(tx.date, tx.time))}</span>
+                ${(() => { const evt = getEventById(tx.eventId); return evt ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[9px] font-extrabold">✈️ ${escapeHtml(evt.name)}</span>` : ''; })()}
               </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-extrabold ${amtColor} ${amtClass()}">${sign}${formatINR(tx.amountPaise)}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-xs font-extrabold ${amtColor} ${amtClass()} mr-1">${sign}${formatINR(tx.amountPaise)}</span>
             ${allowDelete ? `
-              <button type="button" onclick="deleteTransaction('${tx.id}')" title="Remove entry" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+              <button type="button" onclick="openEntityEditor('transaction', '${tx.id}')" title="Edit entry" aria-label="Edit entry" class="p-1.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              </button>
+              <button type="button" onclick="deleteTransaction('${tx.id}')" title="Remove entry" aria-label="Remove entry" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
               </button>
             ` : ''}
@@ -1670,6 +1814,14 @@
         if (state.activityFilter === 'expense' && tx.type !== 'expense') return false;
         if (state.activityFilter === 'income' && tx.type !== 'income') return false;
         if (state.activityFilter === 'transfer' && tx.type !== 'transfer') return false;
+        if (state.activityFilter && state.activityFilter.startsWith('event:')) {
+          const targetEvtId = state.activityFilter.slice(6);
+          if (tx.eventId !== targetEvtId) return false;
+        }
+        if (state.activityFilter && state.activityFilter.startsWith('pot:')) {
+          const targetPotId = state.activityFilter.slice(4);
+          if (tx.toPotId !== targetPotId && tx.accountId !== targetPotId) return false;
+        }
         if (searchQ) {
           const hay = `${tx.title} ${tx.category || ''} ${tx.stream || ''} ${tx.audit || ''}`.toLowerCase();
           if (!hay.includes(searchQ)) return false;
@@ -1683,7 +1835,8 @@
         { id: 'personal', label: 'Just Me' },
         { id: 'expense', label: 'Spent' },
         { id: 'income', label: 'Income' },
-        { id: 'transfer', label: 'Saved' }
+        { id: 'transfer', label: 'Saved' },
+        ...(Array.isArray(state.events) ? state.events.map(e => ({ id: 'event:' + e.id, label: '✈️ ' + e.name })) : [])
       ];
 
       return `
@@ -1703,11 +1856,64 @@
             `).join('')}
           </div>
 
+          ${(() => {
+            if (!state.activityFilter || !state.activityFilter.startsWith('event:')) return '';
+            const evt = getEventById(state.activityFilter.slice(6));
+            if (!evt) return '';
+            const spent = getEventSpentPaise(evt.id);
+            const budget = Number(evt.budgetPaise) || 0;
+            const diff = budget - spent;
+            const isOver = budget > 0 && spent > budget;
+            const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+            return `
+              <div class="p-3.5 rounded-3xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-extrabold text-indigo-950">✈️ ${escapeHtml(evt.name)} (${escapeHtml(formatEventDateRange(evt))})</p>
+                    <p class="text-[11px] font-bold ${isOver ? 'text-rose-600' : 'text-emerald-700'} ${amtClass()}">
+                      Spent ${formatINR(spent)} of ${formatINR(budget)} • ${isOver ? `OVER by ${formatINR(Math.abs(diff))}!` : `${formatINR(diff)} remaining`}
+                    </p>
+                  </div>
+                  <button type="button" onclick="clearActivityFilter()" class="px-2 py-1 rounded-xl bg-white border border-indigo-200 text-[10px] font-bold text-indigo-700">Clear</button>
+                </div>
+                <div class="w-full h-1.5 bg-white rounded-full overflow-hidden">
+                  <div class="h-full ${isOver ? 'bg-rose-500' : 'bg-indigo-600'} rounded-full" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          })()}
+
+          ${(() => {
+            if (!state.activityFilter || !state.activityFilter.startsWith('pot:')) return '';
+            const pot = state.pots.find(p => p.id === state.activityFilter.slice(4));
+            if (!pot) return '';
+            const pct = pot.targetPaise > 0 ? Math.min(100, Math.round((pot.balancePaise / pot.targetPaise) * 100)) : 100;
+            const totalMovedIn = filtered.filter(t => t.toPotId === pot.id).reduce((s, t) => s + (Number(t.amountPaise) || 0), 0);
+            return `
+              <div class="p-3.5 rounded-3xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-extrabold text-emerald-950">🎯 ${escapeHtml(pot.name)} (${escapeHtml(pot.institution)})</p>
+                    <p class="text-[11px] font-bold text-emerald-800 ${amtClass()}">
+                      Balance ${formatINR(pot.balancePaise)}${pot.targetPaise > 0 ? ` of ${formatINR(pot.targetPaise)} (${pct}%)` : ''} • ${filtered.length} entr${filtered.length === 1 ? 'y' : 'ies'}${totalMovedIn > 0 ? ` • Added ${formatINR(totalMovedIn)}` : ''}
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="openQuickAddForPot('${pot.id}')" class="px-2 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition">+ Add Money</button>
+                    <button type="button" onclick="openEntityEditor('pot', '${pot.id}')" class="px-2 py-1 rounded-xl bg-white border border-emerald-200 text-[10px] font-bold text-emerald-700" aria-label="Edit goal">✏️</button>
+                    <button type="button" onclick="clearActivityFilter()" class="px-2 py-1 rounded-xl bg-white border border-emerald-200 text-[10px] font-bold text-emerald-700">Clear</button>
+                  </div>
+                </div>
+                ${pot.targetPaise > 0 ? `<div class="w-full h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-emerald-600 rounded-full" style="width: ${pct}%"></div></div>` : ''}
+              </div>
+            `;
+          })()}
+
           <div class="bg-white rounded-3xl px-3.5 py-1 border border-slate-200/80 shadow-sm divide-y divide-slate-100">
             ${filtered.length === 0 ? `
               <div class="text-center py-8 space-y-2">
-                <p class="text-xs text-slate-400">No matching entries found.</p>
-                ${state.transactions.length === 0 ? `<button type="button" onclick="restoreDemoDataNow()" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-600 text-[11px] font-bold">Load Demo Data</button>` : ''}
+                <p class="text-xs text-slate-400">${state.activityFilter && state.activityFilter.startsWith('pot:') ? 'No transfers to this goal yet.' : 'No matching entries found.'}</p>
+                ${state.activityFilter && state.activityFilter.startsWith('pot:') ? `<button type="button" onclick="openQuickAddForPot('${state.activityFilter.slice(4)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">+ Add Money to Goal</button>` : (state.transactions.length === 0 ? `<button type="button" onclick="restoreDemoDataNow()" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-600 text-[11px] font-bold">Load Demo Data</button>` : '')}
               </div>
             ` : filtered.map(tx => renderTxRow(tx, true)).join('')}
           </div>
@@ -1747,20 +1953,28 @@
                 <div class="space-y-2">
                   ${pots.map(pot => {
                     const pct = pot.targetPaise > 0 ? Math.min(100, Math.round((pot.balancePaise / pot.targetPaise) * 100)) : 100;
+                    const txCount = state.transactions.filter(tx => tx.toPotId === pot.id || tx.accountId === pot.id).length;
                     return `
-                      <button type="button" onclick="openEntityEditor('pot', '${pot.id}')" class="w-full text-left bg-white p-3.5 rounded-3xl border border-slate-200/80 shadow-sm hover:border-indigo-300 transition space-y-2">
+                      <div onclick="openPotHistory('${pot.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')openPotHistory('${pot.id}')" class="w-full text-left bg-white p-3.5 rounded-3xl border border-slate-200/80 shadow-sm hover:border-indigo-300 cursor-pointer transition space-y-2">
                         <div class="flex items-start justify-between gap-2">
-                          <div>
-                            <p class="text-xs font-extrabold text-slate-900">${escapeHtml(pot.name)}</p>
+                          <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(pot.name)}</p>
                             <p class="text-[10px] text-slate-500">${escapeHtml(pot.institution)}${pot.bucketNote ? ` • ${escapeHtml(pot.bucketNote)}` : ''}</p>
                           </div>
-                          <div class="text-right">
-                            <p class="text-xs font-extrabold text-slate-900 ${amtClass()}">${formatINR(pot.balancePaise)}</p>
-                            ${pot.targetPaise > 0 ? `<p class="text-[10px] text-slate-400 ${amtClass()}">of ${formatINR(pot.targetPaise)}</p>` : ''}
+                          <div class="flex items-start gap-1.5 shrink-0">
+                            <div class="text-right">
+                              <p class="text-xs font-extrabold text-slate-900 ${amtClass()}">${formatINR(pot.balancePaise)}</p>
+                              ${pot.targetPaise > 0 ? `<p class="text-[10px] text-slate-400 ${amtClass()}">of ${formatINR(pot.targetPaise)}</p>` : ''}
+                            </div>
+                            <button type="button" onclick="event.stopPropagation(); openEntityEditor('pot', '${pot.id}')" title="Edit goal" aria-label="Edit goal" class="p-1.5 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 transition">✏️</button>
                           </div>
                         </div>
                         ${pot.targetPaise > 0 ? `<div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width: ${pct}%"></div></div>` : ''}
-                      </button>
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-bold">
+                          <span class="text-indigo-600">${txCount} related entr${txCount === 1 ? 'y' : 'ies'} • View History →</span>
+                          <button type="button" onclick="event.stopPropagation(); openQuickAddForPot('${pot.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition shrink-0">+ Add Money</button>
+                        </div>
+                      </div>
                     `;
                   }).join('')}
                 </div>
@@ -1875,6 +2089,25 @@
                 ${state.rules.salaryWaterfallEnabled ? 'ON' : 'OFF'}
               </button>
             </div>
+          </section>
+
+          <section class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900">Backup & Export</h3>
+              <p class="text-[11px] text-slate-500">Save a copy of your data offline (works without Google Sheet sync)</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="exportBackupJson()" class="py-2.5 px-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold border border-indigo-200 transition">
+                ⬇ Backup
+              </button>
+              <button type="button" onclick="document.getElementById('restore-json-input').click()" class="py-2.5 px-2 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-extrabold border border-amber-200 transition">
+                ⬆ Restore
+              </button>
+              <button type="button" onclick="exportTransactionsCsv()" class="py-2.5 px-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-extrabold border border-emerald-200 transition">
+                📊 CSV
+              </button>
+            </div>
+            <input id="restore-json-input" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJson(event)" />
           </section>
 
           <section class="bg-white rounded-3xl p-4 border border-rose-200/80 shadow-sm space-y-3">
@@ -2365,11 +2598,12 @@
     // QUICK-ADD BOTTOM SHEET LOGIC
     let qaState = { mode: 'expense', scope: 'shared', actor: 'A', selectedCategory: 'Groceries' };
 
-    function openQuickAdd() {
+    function openQuickAdd(preselectedEventId = null) {
       closeIdentityMenu();
       qaState.mode = 'expense';
       qaState.scope = 'shared';
       qaState.actor = state.activeDeviceUser;
+      qaState.eventId = preselectedEventId || null;
       qaState.selectedCategory = state.categories[0] ? state.categories[0].name : 'Groceries';
 
       const todayStr = getTodayDateStr();
@@ -2594,6 +2828,19 @@
         ...state.accounts.map(a => `<option value="${a.id}">💳 Wallet: ${escapeHtml(a.name)} (${formatINR(a.balancePaise)})</option>`)
       ].join('');
 
+      const qaEvtWrap = document.getElementById('qa-event-wrap');
+      const qaEvtSel = document.getElementById('qa-event');
+      if (qaEvtWrap && qaEvtSel) {
+        const allEvts = Array.isArray(state.events) ? state.events : [];
+        const showEvt = qaState.mode === 'expense' && allEvts.length > 0;
+        qaEvtWrap.classList.toggle('hidden', !showEvt);
+        if (showEvt) {
+          qaEvtSel.innerHTML = `<option value="">None (Regular Expense)</option>` +
+            allEvts.map(e => `<option value="${e.id}" ${qaState.eventId === e.id ? 'selected' : ''}>✈️ ${escapeHtml(e.name)} (${formatINR(e.budgetPaise)} budget)</option>`).join('');
+          qaEvtSel.value = qaState.eventId || '';
+        }
+      }
+
       evaluateQuickAddRules();
     }
 
@@ -2653,7 +2900,10 @@
       }
     }
 
+    let _qaSubmitting = false;
     function submitQuickAdd() {
+      if (_qaSubmitting) return;
+      const saveBtn = document.getElementById('qa-save-btn');
       const rupees = parseFloat(document.getElementById('qa-amount').value);
       if (!rupees || rupees <= 0) { showToast('Enter an amount first'); return; }
       const paise = Math.round(rupees * 100);
@@ -2673,15 +2923,26 @@
         const acc = state.accounts.find(a => a.id === fromAccId);
         if (acc) { acc.balancePaise -= paise; queueSyncMutation('Accounts', acc, false); }
         const catObj = state.categories.find(c => c.name === qaState.selectedCategory);
+        const selectedEventId = (document.getElementById('qa-event')?.value || qaState.eventId || '') || null;
         const newTx = {
           id: 'tx_' + Date.now(), type: 'expense', actor: qaState.actor, title, category: qaState.selectedCategory,
           amountPaise: paise, scope: qaState.scope, accountId: fromAccId, date: entryDate, time: entryTime,
+          ...(selectedEventId ? { eventId: selectedEventId } : {}),
           essential: catObj ? !!catObj.essential : ['Groceries', 'Utilities', 'Housing', 'Health'].includes(qaState.selectedCategory),
           audit: `${actorName} spent (${qaState.scope === 'shared' ? 'Home Shared' : 'Just Me'})`
         };
         state.transactions.unshift(newTx);
         queueSyncMutation('Transactions', newTx, false);
-        showToast(`Saved ${formatINR(paise)} for ${title} ✓`);
+        const taggedEvt = getEventById(selectedEventId);
+        if (taggedEvt && taggedEvt.budgetPaise > 0) {
+          const evtSpent = getEventSpentPaise(taggedEvt.id);
+          const rem = taggedEvt.budgetPaise - evtSpent;
+          showToast(rem < 0
+            ? `Saved ${formatINR(paise)} • ${taggedEvt.name} OVER by ${formatINR(Math.abs(rem))}!`
+            : `Saved ${formatINR(paise)} • ${taggedEvt.name}: ${formatINR(rem)} left ✓`);
+        } else {
+          showToast(`Saved ${formatINR(paise)} for ${title} ✓`);
+        }
 
       } else if (qaState.mode === 'income') {
         const acc = state.accounts.find(a => a.id === fromAccId);
@@ -2729,6 +2990,10 @@
 
       } else if (qaState.mode === 'transfer') {
         const toId = document.getElementById('qa-account-to').value;
+        if (fromAccId && toId && fromAccId === toId) {
+          showToast('Choose a different destination wallet or goal');
+          return;
+        }
         const fromAcc = state.accounts.find(a => a.id === fromAccId);
         if (fromAcc) { fromAcc.balancePaise -= paise; queueSyncMutation('Accounts', fromAcc, false); }
         const targetPot = state.pots.find(p => p.id === toId);
@@ -2752,9 +3017,18 @@
         state.selectedMonth = entryDate.slice(0, 7);
       }
 
-      saveState(true);
-      closeQuickAdd();
-      renderAll();
+      _qaSubmitting = true;
+      if (saveBtn) saveBtn.disabled = true;
+      try {
+        saveState(true);
+        closeQuickAdd();
+        renderAll();
+      } finally {
+        setTimeout(() => {
+          _qaSubmitting = false;
+          if (saveBtn) saveBtn.disabled = false;
+        }, 350);
+      }
     }
 
     // RECURRING CONFIRMATIONS, SETTLEMENT & CASH RECONCILE
@@ -3073,6 +3347,51 @@
             <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Note / Split</label><input id="ee-pot-note" type="text" value="${escapeHtml(item.bucketNote || '')}" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 text-base sm:text-xs outline-none focus:border-indigo-500" /></div>
           </div>
         `;
+      } else if (type === 'transaction') {
+        const tx = state.transactions.find(t => t.id === id);
+        if (!tx) return;
+        const isInc = tx.type === 'income';
+        const isTrf = tx.type === 'transfer';
+        titleEl.textContent = isInc ? 'Edit Income Entry' : isTrf ? 'Edit Transfer Entry' : 'Edit Expense Entry';
+        const catOrStreamOpts = isInc
+          ? state.incomeStreams.map(s => `<option value="${escapeHtml(s.name)}" ${tx.stream === s.name ? 'selected' : ''}>💰 ${escapeHtml(s.name)}</option>`).join('')
+          : isTrf
+            ? ['Move to Savings', 'Credit Card Bill', 'Home Pool Top-Up'].map(p => `<option value="${p}" ${tx.category === p ? 'selected' : ''}>🏦 ${p}</option>`).join('')
+            : [...state.categories.map(c => `<option value="${escapeHtml(c.name)}" ${tx.category === c.name ? 'selected' : ''}>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`),
+               ...(tx.category && !state.categories.some(c => c.name === tx.category) ? [`<option value="${escapeHtml(tx.category)}" selected>🏷️ ${escapeHtml(tx.category)}</option>`] : [])
+              ].join('');
+        bodyEl.innerHTML = `
+          <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Title / Shop</label><input id="ee-tx-title" type="text" value="${escapeHtml(tx.title)}" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-base sm:text-xs font-bold outline-none focus:border-indigo-500" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Amount (₹)</label><input id="ee-tx-amt" type="number" inputmode="decimal" step="0.01" value="${(tx.amountPaise / 100).toFixed(2).replace(/\.00$/, '')}" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-base sm:text-xs font-extrabold outline-none focus:border-indigo-500" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">${isInc ? 'Pay Source' : isTrf ? 'Purpose' : 'Category'}</label><select id="ee-tx-cat" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold outline-none">${catOrStreamOpts}</select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Who</label><select id="ee-tx-actor" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold outline-none">${Object.values(state.users).map(u => `<option value="${u.id}" ${tx.actor === u.id ? 'selected' : ''}>${escapeHtml(u.name)}</option>`).join('')}</select></div>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Scope</label><select id="ee-tx-scope" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold outline-none"><option value="shared" ${tx.scope === 'shared' ? 'selected' : ''}>Home Shared</option><option value="personal" ${tx.scope === 'personal' ? 'selected' : ''}>Just Me</option></select></div>
+          </div>
+          <div><label class="block text-[11px] font-bold text-slate-500 mb-1">${isInc ? 'Deposited Into' : 'Wallet / Account'}</label><select id="ee-tx-acc" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold outline-none">${state.accounts.map(a => `<option value="${a.id}" ${tx.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}</select></div>
+          ${isTrf ? `<div><label class="block text-[11px] font-bold text-slate-500 mb-1">Moved To</label><select id="ee-tx-to" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold outline-none">${[...state.pots.map(p => `<option value="${p.id}" ${tx.toPotId === p.id ? 'selected' : ''}>🎯 ${escapeHtml(p.name)}</option>`), ...state.accounts.map(a => `<option value="${a.id}" ${tx.toPotId === a.id ? 'selected' : ''}>💳 ${escapeHtml(a.name)}</option>`)].join('')}</select></div>` : ''}
+          ${(!isInc && !isTrf && Array.isArray(state.events) && state.events.length > 0) ? `<div><label class="block text-[11px] font-bold text-slate-500 mb-1">Trip / Event Tag</label><select id="ee-tx-event" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold outline-none"><option value="">None (Regular Expense)</option>${state.events.map(e => `<option value="${e.id}" ${tx.eventId === e.id ? 'selected' : ''}>✈️ ${escapeHtml(e.name)} (${formatINR(e.budgetPaise)})</option>`).join('')}</select></div>` : ''}
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Date</label><input id="ee-tx-date" type="date" value="${escapeHtml(tx.date || getTodayDateStr())}" class="w-full px-3 py-2 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none focus:border-indigo-500" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Time</label><input id="ee-tx-time" type="time" value="${escapeHtml(tx.time || getCurrentTimeStr())}" class="w-full px-3 py-2 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none focus:border-indigo-500" /></div>
+          </div>
+        `;
+      } else if (type === 'event') {
+        const evt = isEdit ? (getEventById(id) || {}) : { name: '', budgetPaise: 300000, startDate: getTodayDateStr(), endDate: getTodayDateStr(), status: 'active' };
+        titleEl.textContent = isEdit ? 'Edit Trip / Event Budget' : 'New Trip / Event Budget';
+        bodyEl.innerHTML = `
+          <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Trip or Event Name</label><input id="ee-evt-name" type="text" value="${escapeHtml(evt.name || '')}" placeholder="e.g., Dec 16 Event or Ooty Trip" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-base sm:text-xs font-bold outline-none focus:border-indigo-500" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Planned Budget (₹)</label><input id="ee-evt-budget" type="number" inputmode="decimal" value="${Math.round((evt.budgetPaise || 0) / 100)}" placeholder="3000" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-base sm:text-xs font-extrabold outline-none focus:border-indigo-500" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Status</label><select id="ee-evt-status" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold outline-none"><option value="active" ${evt.status !== 'completed' ? 'selected' : ''}>🟢 Active</option><option value="completed" ${evt.status === 'completed' ? 'selected' : ''}>✅ Completed</option></select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Start Date</label><input id="ee-evt-start" type="date" value="${escapeHtml(evt.startDate || getTodayDateStr())}" class="w-full px-3 py-2 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none focus:border-indigo-500" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">End Date</label><input id="ee-evt-end" type="date" value="${escapeHtml(evt.endDate || evt.startDate || getTodayDateStr())}" class="w-full px-3 py-2 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none focus:border-indigo-500" /></div>
+          </div>
+        `;
       } else if (type === 'merchant') {
         const item = isEdit ? (state.rules.merchantMemory[id] || {}) : { category: state.categories[0]?.name || 'Groceries', scope: 'shared', mode: 'auto', maxAutoAmountPaise: 200000, aliases: [] };
         titleEl.textContent = isEdit ? `Edit Shop Rule: ${id}` : 'New Shop Rule & Aliases';
@@ -3088,28 +3407,7 @@
           </div>
           <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Other Spellings / Aliases (comma-separated)</label><input id="ee-mer-aliases" type="text" value="${escapeHtml((item.aliases || []).join(', '))}" placeholder="e.g., adyar ananda, adyar ananda bhavan" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-base sm:text-xs font-medium outline-none focus:border-indigo-500" /></div>
         `;
-      } else if (type === 'merchant') {
-        const key = (isEdit ? id : document.getElementById('ee-mer-key').value).trim().toLowerCase();
-        if (!key) return;
-        const category = document.getElementById('ee-mer-cat').value;
-        const scope = document.getElementById('ee-mer-scope').value;
-        const mode = document.getElementById('ee-mer-mode').value;
-        const maxAutoAmountPaise = Math.round((parseFloat(document.getElementById('ee-mer-cap').value) || 2000) * 100);
-        const aliases = document.getElementById('ee-mer-aliases').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-        const prev = state.rules.merchantMemory[key] || { avgAmountPaise: 0, txCount: 0, userScopes: {} };
-        state.rules.merchantMemory[key] = {
-          ...prev,
-          category,
-          scope,
-          mode,
-          maxAutoAmountPaise,
-          aliases,
-          userScopes: { ...(prev.userScopes || {}), [state.activeDeviceUser]: scope }
-        };
-        showToast(`Saved rule for ${key} ✓`);
-      } else if (type === 'merchant') {
-        delete state.rules.merchantMemory[id];
-        showToast('Shop rule removed');
+
       } else if (type === 'stream') {
         const item = isEdit ? state.incomeStreams.find(s => s.id === id) : { name: '', owner: state.activeDeviceUser, cadence: 'Fixed Monthly', autoTax: false };
         titleEl.textContent = isEdit ? 'Edit Pay Source' : 'New Pay Source';
@@ -3225,6 +3523,88 @@
           queueSyncMutation('Pots', newPot, false);
           showToast(`Added ${name} ✓`);
         }
+      } else if (type === 'transaction') {
+        const tx = state.transactions.find(t => t.id === id);
+        if (!tx) return;
+        const title = document.getElementById('ee-tx-title').value.trim();
+        const rupees = parseFloat(document.getElementById('ee-tx-amt').value);
+        if (!title || isNaN(rupees) || rupees <= 0) { showToast('Enter valid title and amount'); return; }
+        const newPaise = Math.round(rupees * 100);
+        const catVal = document.getElementById('ee-tx-cat').value;
+        const actor = document.getElementById('ee-tx-actor').value;
+        const scope = document.getElementById('ee-tx-scope').value;
+        const accountId = document.getElementById('ee-tx-acc').value;
+        const date = document.getElementById('ee-tx-date').value || tx.date;
+        const time = document.getElementById('ee-tx-time').value || tx.time;
+        const toPotEl = document.getElementById('ee-tx-to');
+        const toPotId = toPotEl ? toPotEl.value : tx.toPotId;
+
+        applyTransactionBalanceDelta(tx, -1);
+        tx.title = title;
+        tx.amountPaise = newPaise;
+        tx.actor = actor;
+        tx.scope = scope;
+        tx.accountId = accountId;
+        tx.date = date;
+        tx.time = time;
+        if (tx.type === 'income') {
+          tx.stream = catVal;
+        } else {
+          tx.category = catVal;
+          const catObj = state.categories.find(c => c.name === catVal);
+          if (catObj) tx.essential = !!catObj.essential;
+        }
+        if (tx.type === 'transfer') tx.toPotId = toPotId;
+        const evtEl = document.getElementById('ee-tx-event');
+        if (evtEl) {
+          if (evtEl.value) tx.eventId = evtEl.value;
+          else delete tx.eventId;
+        }
+        tx.audit = `${getUser(state.activeDeviceUser).name} edited entry`;
+        applyTransactionBalanceDelta(tx, +1);
+
+        state.transactions.sort(compareTxChronological);
+        queueSyncMutation('Transactions', tx, false);
+        showToast(`Updated "${title}" ✓`);
+      } else if (type === 'event') {
+        const name = document.getElementById('ee-evt-name').value.trim();
+        const budgetRupees = parseFloat(document.getElementById('ee-evt-budget').value);
+        if (!name || isNaN(budgetRupees) || budgetRupees < 0) { showToast('Enter valid event name and budget'); return; }
+        const budgetPaise = Math.round(budgetRupees * 100);
+        const status = document.getElementById('ee-evt-status').value === 'completed' ? 'completed' : 'active';
+        const startDate = document.getElementById('ee-evt-start').value || getTodayDateStr();
+        const endDate = document.getElementById('ee-evt-end').value || startDate;
+        if (!Array.isArray(state.events)) state.events = [];
+        if (endDate < startDate) { showToast('End date cannot be before start date'); return; }
+        if (isEdit) {
+          const evt = getEventById(id);
+          if (evt) { Object.assign(evt, { name, budgetPaise, status, startDate, endDate }); queueSyncMutation('Events', evt, false); }
+          showToast(`Saved ${name} (${formatINR(budgetPaise)}) ✓`);
+        } else {
+          const newEvt = { id: 'evt_' + Date.now(), name, budgetPaise, status, startDate, endDate };
+          state.events.unshift(newEvt);
+          queueSyncMutation('Events', newEvt, false);
+          showToast(`Created ${name} (${formatINR(budgetPaise)}) ✓`);
+        }
+      } else if (type === 'merchant') {
+        const key = (isEdit ? id : document.getElementById('ee-mer-key').value).trim().toLowerCase();
+        if (!key) return;
+        const category = document.getElementById('ee-mer-cat').value;
+        const scope = document.getElementById('ee-mer-scope').value;
+        const mode = document.getElementById('ee-mer-mode').value;
+        const maxAutoAmountPaise = Math.round((parseFloat(document.getElementById('ee-mer-cap').value) || 2000) * 100);
+        const aliases = document.getElementById('ee-mer-aliases').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+        const prev = state.rules.merchantMemory[key] || { avgAmountPaise: 0, txCount: 0, userScopes: {} };
+        state.rules.merchantMemory[key] = {
+          ...prev,
+          category,
+          scope,
+          mode,
+          maxAutoAmountPaise,
+          aliases,
+          userScopes: { ...(prev.userScopes || {}), [state.activeDeviceUser]: scope }
+        };
+        showToast(`Saved rule for ${key} ✓`);
       } else if (type === 'stream') {
         const name = document.getElementById('ee-str-name').value.trim();
         if (!name) return;
@@ -3258,6 +3638,10 @@
     function deleteEntityFromEditor() {
       const { type, id } = editorCtx;
       if (!id) return;
+      if (type !== 'transaction' && typeof confirm === 'function') {
+        const labels = { person: 'family member', category: 'category', account: 'wallet', pot: 'savings goal', event: 'event budget', merchant: 'shop rule', stream: 'pay source' };
+        if (!confirm(`Remove this ${labels[type] || 'item'}?`)) return;
+      }
       if (type === 'person') {
         if (Object.keys(state.users).length <= 1) { showToast('Need at least 1 person in the app'); return; }
         const removedUser = state.users[id];
@@ -3281,7 +3665,22 @@
         const pot = state.pots.find(p => p.id === id);
         if (pot) queueSyncMutation('Pots', pot, true);
         state.pots = state.pots.filter(p => p.id !== id);
+        if (state.activityFilter === 'pot:' + id) state.activityFilter = 'all';
         showToast('Goal removed');
+      } else if (type === 'transaction') {
+        closeEntityEditor();
+        deleteTransaction(id);
+        return;
+      } else if (type === 'event') {
+        const evt = getEventById(id);
+        if (evt) queueSyncMutation('Events', evt, true);
+        state.events = (state.events || []).filter(e => e.id !== id);
+        state.transactions.forEach(t => { if (t.eventId === id) { delete t.eventId; queueSyncMutation('Transactions', t, false); } });
+        if (state.activityFilter === 'event:' + id) state.activityFilter = 'all';
+        showToast('Event budget removed');
+      } else if (type === 'merchant') {
+        delete state.rules.merchantMemory[id];
+        showToast('Shop rule removed');
       } else if (type === 'stream') {
         if (state.incomeStreams.length <= 1) { showToast('Need at least 1 pay source'); return; }
         const st = state.incomeStreams.find(s => s.id === id);
@@ -3396,6 +3795,73 @@
 
     // PASSWORD-PROTECTED MASTER RESET & PIN MANAGEMENT
     let selectedResetMode = 'demo';
+
+    function triggerFileDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportBackupJson() {
+      const dateStr = getTodayDateStr();
+      const json = JSON.stringify(state, null, 2);
+      triggerFileDownload(`kudumba-backup-${dateStr}.json`, json, 'application/json');
+      showToast('Backup JSON downloaded ✓');
+    }
+
+    function importBackupJson(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.transactions)) {
+            showToast('Invalid backup file — expected Kudumba JSON');
+            return;
+          }
+          if (typeof confirm === 'function' && !confirm(`Restore backup with ${parsed.transactions.length} entries? This replaces current data on this phone.`)) {
+            return;
+          }
+          state = deepMergeWithDefaults(parsed);
+          saveState(false);
+          renderAll();
+          showToast(`Restored ${state.transactions.length} entries ✓`);
+        } catch (e) {
+          showToast('Could not read backup JSON file');
+        } finally {
+          if (event.target) event.target.value = '';
+        }
+      };
+      reader.onerror = () => {
+        showToast('Failed to read file');
+        if (event.target) event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportTransactionsCsv() {
+      const dateStr = getTodayDateStr();
+      const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const headers = ['Date', 'Time', 'Type', 'Title', 'Amount (INR)', 'Category/Stream', 'Who', 'Scope', 'Wallet', 'Event', 'Audit'];
+      const rows = (state.transactions || []).slice().sort(compareTxChronological).map(tx => {
+        const amt = ((Number(tx.amountPaise) || 0) / 100).toFixed(2);
+        const catOrStream = tx.type === 'income' ? (tx.stream || '') : (tx.category || '');
+        const who = getUser(tx.actor)?.name || tx.actor || '';
+        const acc = getAccount(tx.accountId)?.name || tx.accountId || '';
+        const evt = getEventById(tx.eventId)?.name || '';
+        return [tx.date, tx.time, tx.type, tx.title, amt, catOrStream, who, tx.scope, acc, evt, tx.audit || ''].map(esc).join(',');
+      });
+      const csv = [headers.map(esc).join(','), ...rows].join('\n');
+      triggerFileDownload(`kudumba-transactions-${dateStr}.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast(`Exported ${rows.length} entries to CSV ✓`);
+    }
 
     function updateMasterPin() {
       const val = document.getElementById('new-master-pin-input').value.trim();
